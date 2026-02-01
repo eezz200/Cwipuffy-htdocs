@@ -1,0 +1,77 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fff0f5; 
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.order{
+    background-color: #5f4600;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 30px rgba(255, 105, 180, 0.2);
+    width: 100%;
+    max-width: 500px;
+}
+
+.title h1{
+    text-align: center;
+    font-size: 28px;
+    color:  rgb(243, 179, 40);
+    margin-bottom: 30px;
+}
+
+.page{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+label{
+    font-weight: bold;
+    color: #5f4600;
+    margin-bottom: 2px;
+}
+
+input[type="text"],
+textarea{
+    width: 100%;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff9fb;
+    font-size: 14px;
+    outline: none;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(255, 133, 193, 0.5);
+}
+
+input[type="text"]::placeholder,
+textarea::placeholder{
+    color: #ff69b4; 
+}
+
+input[type="submit"]{
+    background-color:rgb(243, 179, 40);
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 20px;
+}
+
+input[type="submit"]:hover{
+    background-color:  #ff69b4;
+    box-shadow: 0 5px 15px rgba(209, 0, 125, 0.3);
+}
