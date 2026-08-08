@@ -1,44 +1,46 @@
-CREATE DATABASE cwipuffy;
+CREATE DATABASE IF NOT EXISTS cwipuffy
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
 USE cwipuffy;
 
-CREATE TABLE cust(
-id INT AUTO_INCREMENT PRIMARY KEY,
-nama VARCHAR(50) NOT NULL,
-pesanan VARCHAR(100) NOT NULL,
-alamat VARCHAR(150) NOT NULL,
-req VARCHAR(100) NULL,
-jumlah INT NOT NULL
+-- Hapus tabel lama agar struktur database bersih
+DROP TABLE IF EXISTS cust;
+DROP TABLE IF EXISTS menu;
+
+-- =========================
+-- TABEL MENU
+-- =========================
+
+CREATE TABLE menu (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dessert VARCHAR(150) NOT NULL,
+    harga DECIMAL(12,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-ALTER TABLE cust ADD total INT NOT NULL AFTER jumlah;
-DROP DATABASE cwipuffy;
+-- Data menu
+INSERT INTO menu (dessert, harga) VALUES
+('Cheese Korean Savory', 20000),
+('Gamchi Sweet Almond', 15000),
+('Gamchi Choco Hazelnut', 20000),
+('Gamchi Double Moza', 20000);
 
+-- =========================
+-- TABEL CUSTOMER / ORDER
+-- =========================
 
-INSERT INTO cust (nama, pesanan, alamat, req) VALUES ('nairfy', 'double choco soft cake', 'bandung', 'extra oreo');
-UPDATE cust SET nama = 'vani', alamat = 'gubeng' WHERE id = 2;
-DELETE FROM cust WHERE id = 3;
-
-SELECT * FROM cust WHERE pesanan = 'strawberry cake';
-SELECT * FROM cust ORDER BY nama DESC;
-SELECT COUNT(req) FROM cust;
-SELECT nama, MIN(jumlah) FROM cust GROUP BY jumlah;
-
-SELECT cust.nama, cust.pesanan, cust.alamat, cust.jumlah, menu.harga, (cust.jumlah * menu.harga) AS total FROM cust 
-INNER JOIN menu ON cust.pesanan = menu.dessert;
-SELECT cust.nama, cust.pesanan, cust.alamat, cust.jumlah, menu.harga, (cust.jumlah * menu.harga) AS total FROM cust
-LEFT JOIN menu ON cust.pesanan = menu.dessert;
-
-SELECT * FROM cust;
-
-CREATE TABLE menu(
-id INT AUTO_INCREMENT PRIMARY KEY,
-dessert VARCHAR(150) NOT NULL,
-harga INT NOT NULL
+CREATE TABLE cust (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    pesanan VARCHAR(150) NOT NULL,
+    alamat VARCHAR(255) NOT NULL,
+    req VARCHAR(255) DEFAULT NULL,
+    jumlah INT NOT NULL DEFAULT 1,
+    total DECIMAL(12,2) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO menu (dessert, harga) VALUES ('soft cookies n cream', '25000');
+-- Cek isi database
 SELECT * FROM menu;
-
-
-
-
+SELECT * FROM cust;

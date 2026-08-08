@@ -1,68 +1,335 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>yumyum.site</title>
-  <link rel="stylesheet" href="home.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cwipuffy — Potato Cheese Bread</title>
+
+    <meta
+        name="description"
+        content="Cwipuffy - Sweet, cheesy and crispy potato cheese bread."
+    >
+
+    <link rel="stylesheet" href="home.css">
 </head>
+
 <body>
-  <nav>
-    <img src="logo.png" alt="Logo">
-    <ul>
-      <li><a href="#home">HOME</a></li>
-      <li><a href="#menu">MENU</a></li>
-    </ul>
-    <a href="order.php" class="button">ORDER</a>
-  </nav>
 
-  <div id="home" class="home">
-    <div class="bg">
-      <img src="home.png" alt="">
-    </div>
-    <div class="text">
-      <h2>Sweet Melts</h2>
-      <h1>Potato Cheese Bread</h1>
-      <p>CHEESY · CRISPY · HEAVENLY</p>
-    </div>
-  </div>
+    <!-- =========================
+         NAVBAR
+    ========================== -->
 
-  <div class="menu" id="menu">
-    <h2>Menu Variant</h2>
-    
-    <div class="product">
-      <div class="card">
-        <img src="1.jpg">
-        <h3>Cheese Korean Savory</h3>
-        <p class="desc">Potato Cheesy Bread with Korean Sauce</p>
-        <p class="price">20K <span class="old-price">Rp82,727</span></p>
-        <button>Buy</button>
-      </div>
+    <nav class="navbar">
 
-      <div class="card">
-        <img src="2.jpg">
-        <h3>Gamchi Sweet Almond</h3>
-        <p class="desc">Cheesy Potato with Topping Almondo on top</p>
-        <p class="price">15k <span class="old-price">Rp25.000,00</span></p>
-        <button>Buy</button>
-      </div>
+        <div class="nav-container">
 
-      <div class="card">
-        <img src="3.jpg">
-        <h3>Gamchi Choco Hazelnut</h3>
-        <p class="desc">Cheesey Melted with Hazelnut Sauce</p>
-        <p class="price">20k <span class="old-price">Rp25.000,00</span></p>
-        <button>Buy</button>
-      </div>
+            <a href="#home" class="logo">
+                <img src="logo.png" alt="Cwipuffy Logo">
+            </a>
 
-      <div class="card">
-        <img src="4.jpg">
-        <h3>Gamchi Double Moza</h3>
-        <p class="desc">Real Cheese inside, outside, on potato</p>
-        <p class="price">20K<span class="old-price">Rp25.000,00</span></p>
-        <button>Buy</button>
-      </div>
-    </div>
-  </div>
+            <div class="nav-links">
+                <a href="#home">HOME</a>
+                <a href="#menu">MENU</a>
+                <a href="table.php">CUSTOMERS</a>
+                <a href="order.php" class="nav-order">
+                    ORDER NOW
+                </a>
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <main>
+
+        <section id="home" class="hero">
+
+            <img
+                src="home.png"
+                alt="Cwipuffy Potato Cheese Bread"
+                class="hero-image"
+            >
+
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+
+                <p class="hero-small">
+                    SWEET · CHEESY · CRISPY
+                </p>
+
+                <h1>
+                    Potato<br>
+                    Cheese Bread
+                </h1>
+
+                <p class="hero-description">
+                    A warm and delicious cheesy potato bread
+                    made for your sweetest moments.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="#menu" class="btn btn-primary">
+                        Explore Menu
+                    </a>
+
+                    <a href="order.php" class="btn btn-secondary">
+                        Order Now
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             MENU
+        ========================== -->
+
+        <section id="menu" class="menu-section">
+
+            <div class="section-heading">
+
+                <p class="section-label">
+                    OUR FAVORITES
+                </p>
+
+                <h2>
+                    Menu Variant
+                </h2>
+
+                <p>
+                    Choose your favorite Cwipuffy creation.
+                </p>
+
+            </div>
+
+
+            <div class="product-grid">
+
+                <!-- PRODUCT 1 -->
+
+                <article class="product-card">
+
+                    <div class="product-image">
+                        <img
+                            src="1.jpg"
+                            alt="Cheese Korean Savory"
+                        >
+                    </div>
+
+                    <div class="product-content">
+
+                        <span class="product-number">
+                            01
+                        </span>
+
+                        <h3>
+                            Cheese Korean Savory
+                        </h3>
+
+                        <p>
+                            Potato cheesy bread with
+                            delicious Korean sauce.
+                        </p>
+
+                        <div class="product-bottom">
+
+                            <div class="price">
+                                Rp20.000
+                            </div>
+
+                            <a
+                                href="order.php?product=Cheese%20Korean%20Savory"
+                                class="buy-button"
+                            >
+                                Buy
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PRODUCT 2 -->
+
+                <article class="product-card">
+
+                    <div class="product-image">
+                        <img
+                            src="2.jpg"
+                            alt="Gamchi Sweet Almond"
+                        >
+                    </div>
+
+                    <div class="product-content">
+
+                        <span class="product-number">
+                            02
+                        </span>
+
+                        <h3>
+                            Gamchi Sweet Almond
+                        </h3>
+
+                        <p>
+                            Cheesy potato topped with
+                            sweet almond goodness.
+                        </p>
+
+                        <div class="product-bottom">
+
+                            <div class="price">
+                                Rp15.000
+                            </div>
+
+                            <a
+                                href="order.php?product=Gamchi%20Sweet%20Almond"
+                                class="buy-button"
+                            >
+                                Buy
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PRODUCT 3 -->
+
+                <article class="product-card">
+
+                    <div class="product-image">
+                        <img
+                            src="3.jpg"
+                            alt="Gamchi Choco Hazelnut"
+                        >
+                    </div>
+
+                    <div class="product-content">
+
+                        <span class="product-number">
+                            03
+                        </span>
+
+                        <h3>
+                            Gamchi Choco Hazelnut
+                        </h3>
+
+                        <p>
+                            Cheesy potato with smooth
+                            chocolate hazelnut sauce.
+                        </p>
+
+                        <div class="product-bottom">
+
+                            <div class="price">
+                                Rp20.000
+                            </div>
+
+                            <a
+                                href="order.php?product=Gamchi%20Choco%20Hazelnut"
+                                class="buy-button"
+                            >
+                                Buy
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PRODUCT 4 -->
+
+                <article class="product-card">
+
+                    <div class="product-image">
+                        <img
+                            src="4.jpg"
+                            alt="Gamchi Double Moza"
+                        >
+                    </div>
+
+                    <div class="product-content">
+
+                        <span class="product-number">
+                            04
+                        </span>
+
+                        <h3>
+                            Gamchi Double Moza
+                        </h3>
+
+                        <p>
+                            Real cheese inside, outside,
+                            and all over the potato.
+                        </p>
+
+                        <div class="product-bottom">
+
+                            <div class="price">
+                                Rp20.000
+                            </div>
+
+                            <a
+                                href="order.php?product=Gamchi%20Double%20Moza"
+                                class="buy-button"
+                            >
+                                Buy
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Cwipuffy
+        </div>
+
+        <p>
+            Sweet melts, cheesy bites.
+        </p>
+
+        <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#menu">Menu</a>
+            <a href="order.php">Order</a>
+        </div>
+
+        <p class="copyright">
+            © 2026 Cwipuffy. Made with love.
+        </p>
+    </footer>
+
 </body>
 </html>
