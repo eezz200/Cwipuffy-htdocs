@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Order — Cwipuffy</title>
+
+    <link rel="stylesheet" href="order.css">
+
+</head>
+
+
+<body>
+
+    <main class="order-page">
+
+        <div class="order-card">
+
+
+            <!-- =========================
+                 HEADER
+            ========================== -->
+
+            <div class="order-header">
+
+                <a
+                    href="home.html"
+                    class="back-link"
+                >
+                    ← Back to Home
+                </a>
+
+                <p class="eyebrow">
+                    CWIPUFFY ORDER
+                </p>
+
+                <h1>
+                    What's your favorite?
+                </h1>
+
+                <p>
+                    Fill in the details below and
+                    we'll prepare your favorite bite.
+                </p>
+
+            </div>
+
+
+            <!-- =========================
+                 MESSAGE
+            ========================== -->
+
+            <div
+                id="successMessage"
+                class="message success"
+                style="display: none;"
+            ></div>
+
+            <div
+                id="errorMessage"
+                class="message error"
+                style="display: none;"
+            ></div>
+
+
+            <!-- =========================
+                 FORM
+            ========================== -->
+
+            <form
+                id="orderForm"
+                class="order-form"
+            >
+
+
+                <!-- NAME -->
+
+                <div class="form-group">
+
+                    <label for="nama">
+                        Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nama"
+                        name="nama"
+                        placeholder="Your name"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PRODUCT -->
+
+                <div class="form-group">
+
+                    <label for="pesanan">
+                        Choose your menu
+                    </label>
+
+                    <select
+                        id="pesanan"
+                        name="pesanan"
+                        required
+                    >
+
+                        <option value="">
+                            -- Select Menu --
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- QUANTITY -->
+
+                <div class="form-group">
+
+                    <label for="jumlah">
+                        Quantity
+                    </label>
+
+                    <div class="quantity-control">
+
+                        <button
+                            type="button"
+                            id="minusBtn"
+                            class="quantity-button"
+                        >
+                            −
+                        </button>
+
+                        <input
+                            type="number"
+                            id="jumlah"
+                            name="jumlah"
+                            value="1"
+                            min="1"
+                            max="100"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="plusBtn"
+                            class="quantity-button"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL -->
+
+                <div class="total-box">
+
+                    <span>
+                        Estimated Total
+                    </span>
+
+                    <strong id="totalPrice">
+                        Rp0
+                    </strong>
+
+                </div>
+
+
+                <!-- ADDRESS -->
+
+                <div class="form-group">
+
+                    <label for="alamat">
+                        Address
+                    </label>
+
+                    <textarea
+                        id="alamat"
+                        name="alamat"
+                        rows="4"
+                        maxlength="255"
+                        placeholder="Where should we deliver your order?"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- REQUEST -->
+
+                <div class="form-group">
+
+                    <label for="req">
+                        Special Request
+                        <span>(optional)</span>
+                    </label>
+
+                    <textarea
+                        id="req"
+                        name="req"
+                        rows="3"
+                        maxlength="255"
+                        placeholder="Extra sauce, less sweet, etc."
+                    ></textarea>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                    id="submitButton"
+                >
+                    Place My Order
+                </button>
+
+
+            </form>
+
+
+        </div>
+
+    </main>
+
+
+    <!-- ==================================================
+         SUPABASE
+    =================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <script>
+
+        // ==================================================
+        // SUPABASE CONFIGURATION
+        // ==================================================
+
+        const SUPABASE_URL = "MASUKKAN_PROJECT_URL_KAMU";
+
+        const SUPABASE_KEY = "MASUKKAN_PUBLISHABLE_ANON_KEY_KAMU";
+
+
+        const supabaseClient = supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+
+        // ==================================================
+        // ELEMENT
+        // ==================================================
+
+        const orderForm =
+            document.getElementById("orderForm");
+
+        const productSelect =
+            document.getElementById("pesanan");
+
+        const quantityInput =
+            document.getElementById("jumlah");
+
+        const totalPrice =
+            document.getElementById("totalPrice");
+
+        const minusBtn =
+            document.getElementById("minusBtn");
+
+        const plusBtn =
+            document.getElementById("plusBtn");
+
+        const submitButton =
+            document.getElementById("submitButton");
+
+        const successMessage =
+            document.getElementById("successMessage");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+
+        // ==================================================
+        // URL PRODUCT
+        //
+        // Contoh dari home.html:
+        //
+        // order.html?product=Cheese%20Korean%20Savory
+        //
+        // ==================================================
+
+        const urlParams =
+            new URLSearchParams(window.location.search);
+
+        const selectedProduct =
+            urlParams.get("product") || "";
+
+
+        // ==================================================
+        // MENU DATA
+        // ==================================================
+
+        let menuItems = [];
+
+
+        // ==================================================
+        // FORMAT RUPIAH
+        // ==================================================
+
+        function formatRupiah(value) {
+
+            return new Intl.NumberFormat(
+                "id-ID",
+                {
+                    style: "currency",
+                    currency: "IDR",
+                    maximumFractionDigits: 0
+                }
+            ).format(value);
+
+        }
+
+
+        // ==================================================
+        // MESSAGE
+        // ==================================================
+
+        function showSuccess(message) {
+
+            successMessage.textContent = message;
+
+            successMessage.style.display = "block";
+
+            errorMessage.style.display = "none";
+
+        }
+
+
+        function showError(message) {
+
+            errorMessage.textContent = message;
+
+            errorMessage.style.display = "block";
+
+            successMessage.style.display = "none";
+
+        }
+
+
+        function clearMessages() {
+
+            successMessage.style.display = "none";
+
+            errorMessage.style.display = "none";
+
+        }
+
+
+        // ==================================================
+        // LOAD MENU FROM SUPABASE
+        // ==================================================
+
+        async function loadMenu() {
+
+            try {
+
+                const {
+                    data,
+                    error
+                } = await supabaseClient
+
+                    .from("menu")
+
+                    .select(
+                        "id, dessert, harga"
+                    )
+
+                    .order(
+                        "id",
+                        {
+                            ascending: true
+                        }
+                    );
+
+
+                if (error) {
+
+                    console.error(
+                        "Supabase menu error:",
+                        error
+                    );
+
+                    showError(
+                        "Menu gagal dimuat. Silakan coba lagi."
+                    );
+
+                    return;
+
+                }
+
+
+                menuItems = data || [];
+
+
+                // Bersihkan option lama
+                productSelect.innerHTML = `
+                    <option value="">
+                        -- Select Menu --
+                    </option>
+                `;
+
+
+                // Masukkan menu dari database
+                menuItems.forEach(function(item) {
+
+                    const option =
+                        document.createElement("option");
+
+
+                    option.value =
+                        item.dessert;
+
+
+                    option.dataset.price =
+                        item.harga;
+
+
+                    option.textContent =
+                        `${item.dessert} — ${formatRupiah(item.harga)}`;
+
+
+                    // Jika datang dari home.html
+                    // dengan ?product=...
+                    if (
+                        selectedProduct &&
+                        selectedProduct === item.dessert
+                    ) {
+
+                        option.selected = true;
+
+                    }
+
+
+                    productSelect.appendChild(
+                        option
+                    );
+
+                });
+
+
+                updateTotal();
+
+
+            } catch (error) {
+
+                console.error(
+                    "Load menu error:",
+                    error
+                );
+
+                showError(
+                    "Terjadi kesalahan saat memuat menu."
+                );
+
+            }
+
+        }
+
+
+        // ==================================================
+        // UPDATE TOTAL
+        // ==================================================
+
+        function updateTotal() {
+
+            const selected =
+                productSelect.options[
+                    productSelect.selectedIndex
+                ];
+
+
+            const price =
+                Number(
+                    selected?.dataset?.price || 0
+                );
+
+
+            let quantity =
+                Number(
+                    quantityInput.value || 1
+                );
+
+
+            if (quantity < 1) {
+
+                quantity = 1;
+
+                quantityInput.value = 1;
+
+            }
+
+
+            if (quantity > 100) {
+
+                quantity = 100;
+
+                quantityInput.value = 100;
+
+            }
+
+
+            const total =
+                price * quantity;
+
+
+            totalPrice.textContent =
+                formatRupiah(total);
+
+        }
+
+
+        // ==================================================
+        // PRODUCT CHANGE
+        // ==================================================
+
+        productSelect.addEventListener(
+            "change",
+            function() {
+
+                clearMessages();
+
+                updateTotal();
+
+            }
+        );
+
+
+        // ==================================================
+        // QUANTITY INPUT
+        // ==================================================
+
+        quantityInput.addEventListener(
+            "input",
+            function() {
+
+                clearMessages();
+
+                updateTotal();
+
+            }
+        );
+
+
+        // ==================================================
+        // MINUS BUTTON
+        // ==================================================
+
+        minusBtn.addEventListener(
+            "click",
+            function() {
+
+                let value =
+                    Number(
+                        quantityInput.value
+                    );
+
+
+                if (value > 1) {
+
+                    value--;
+
+                }
+
+
+                quantityInput.value =
+                    value;
+
+
+                updateTotal();
+
+            }
+        );
+
+
+        // ==================================================
+        // PLUS BUTTON
+        // ==================================================
+
+        plusBtn.addEventListener(
+            "click",
+            function() {
+
+                let value =
+                    Number(
+                        quantityInput.value
+                    );
+
+
+                if (value < 100) {
+
+                    value++;
+
+                }
+
+
+                quantityInput.value =
+                    value;
+
+
+                updateTotal();
+
+            }
+        );
+
+
+        // ==================================================
+        // SUBMIT ORDER
+        // ==================================================
+
+        orderForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                clearMessages();
+
+
+                // ==========================================
+                // AMBIL DATA FORM
+                // ==========================================
+
+                const nama =
+                    document
+                        .getElementById("nama")
+                        .value
+                        .trim();
+
+
+                const pesanan =
+                    productSelect
+                        .value
+                        .trim();
+
+
+                const alamat =
+                    document
+                        .getElementById("alamat")
+                        .value
+                        .trim();
+
+
+                const req =
+                    document
+                        .getElementById("req")
+                        .value
+                        .trim();
+
+
+                const jumlah =
+                    Number(
+                        quantityInput.value
+                    );
+
+
+                // ==========================================
+                // VALIDASI
+                // ==========================================
+
+                if (nama === "") {
+
+                    showError(
+                        "Nama wajib diisi."
+                    );
+
+                    return;
+
+                }
+
+
+                if (pesanan === "") {
+
+                    showError(
+                        "Silakan pilih menu."
+                    );
+
+                    return;
+
+                }
+
+
+                if (alamat === "") {
+
+                    showError(
+                        "Alamat wajib diisi."
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    jumlah < 1 ||
+                    jumlah > 100
+                ) {
+
+                    showError(
+                        "Jumlah pesanan tidak valid."
+                    );
+
+                    return;
+
+                }
+
+
+                // ==========================================
+                // CARI PRODUK DI DATABASE
+                // ==========================================
+
+                submitButton.disabled = true;
+
+                submitButton.textContent =
+                    "Processing...";
+
+
+                try {
+
+                    const {
+                        data: product,
+                        error: productError
+                    } = await supabaseClient
+
+                        .from("menu")
+
+                        .select(
+                            "dessert, harga"
+                        )
+
+                        .eq(
+                            "dessert",
+                            pesanan
+                        )
+
+                        .maybeSingle();
+
+
+                    if (productError) {
+
+                        console.error(
+                            "Product error:",
+                            productError
+                        );
+
+                        showError(
+                            "Gagal mengambil harga menu."
+                        );
+
+                        return;
+
+                    }
+
+
+                    if (!product) {
+
+                        showError(
+                            "Menu yang dipilih tidak tersedia."
+                        );
+
+                        return;
+
+                    }
+
+
+                    // ==========================================
+                    // HITUNG TOTAL
+                    // ==========================================
+
+                    const harga =
+                        Number(
+                            product.harga
+                        );
+
+
+                    const total =
+                        harga * jumlah;
+
+
+                    // ==========================================
+                    // INSERT ORDER
+                    // ==========================================
+
+                    const {
+                        error: orderError
+                    } = await supabaseClient
+
+                        .from("cust")
+
+                        .insert([
+                            {
+                                nama: nama,
+                                pesanan: pesanan,
+                                alamat: alamat,
+                                req: req || null,
+                                jumlah: jumlah,
+                                total: total
+                            }
+                        ]);
+
+
+                    if (orderError) {
+
+                        console.error(
+                            "Order error:",
+                            orderError
+                        );
+
+                        showError(
+                            "Order gagal disimpan. Silakan coba lagi."
+                        );
+
+                        return;
+
+                    }
+
+
+                    // ==========================================
+                    // SUCCESS
+                    // ==========================================
+
+                    showSuccess(
+                        `Order berhasil dibuat! Terima kasih, ${nama} 💗`
+                    );
+
+
+                    // Reset form
+                    orderForm.reset();
+
+
+                    // Kembalikan quantity
+                    quantityInput.value = 1;
+
+
+                    // Reset total
+                    updateTotal();
+
+
+                    // Hilangkan selected product
+                    productSelect.value = "";
+
+
+                    // ==========================================
+                    // SCROLL KE MESSAGE
+                    // ==========================================
+
+                    successMessage.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Submit order error:",
+                        error
+                    );
+
+                    showError(
+                        "Terjadi kesalahan. Silakan coba lagi."
+                    );
+
+                } finally {
+
+                    submitButton.disabled = false;
+
+                    submitButton.textContent =
+                        "Place My Order";
+
+                }
+
+            }
+        );
+
+
+        // ==================================================
+        // START
+        // ==================================================
+
+        loadMenu();
+
+    </script>
+
+
+</body>
+
+</html>

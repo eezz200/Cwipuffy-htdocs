@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Customers — Cwipuffy</title>
+
+    <link
+        rel="stylesheet"
+        href="table.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <main class="admin-container">
+
+
+        <!-- =========================
+             HEADER
+        ========================== -->
+
+        <header class="page-header">
+
+            <div>
+
+                <a
+                    href="home.html"
+                    class="back-link"
+                >
+                    ← Back to Home
+                </a>
+
+                <p class="eyebrow">
+                    CWIPUFFY ADMIN
+                </p>
+
+                <h1>
+                    Customer Orders
+                </h1>
+
+            </div>
+
+
+            <a
+                href="order.html"
+                class="new-order"
+            >
+                + New Order
+            </a>
+
+        </header>
+
+
+
+        <!-- =========================
+             STATISTICS
+        ========================== -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <span>
+                    Total Orders
+                </span>
+
+                <strong id="totalOrders">
+                    0
+                </strong>
+
+            </div>
+
+
+
+            <div class="stat-card">
+
+                <span>
+                    Items Sold
+                </span>
+
+                <strong id="totalItems">
+                    0
+                </strong>
+
+            </div>
+
+
+
+            <div class="stat-card">
+
+                <span>
+                    Revenue
+                </span>
+
+                <strong id="totalRevenue">
+                    Rp0
+                </strong>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             SEARCH
+        ========================== -->
+
+        <section class="table-card">
+
+
+            <form
+                id="searchForm"
+                class="search-form"
+            >
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    name="search"
+                    placeholder="Search customer, menu, or address..."
+                    autocomplete="off"
+                >
+
+
+                <button type="submit">
+                    Search
+                </button>
+
+
+                <button
+                    type="button"
+                    id="clearButton"
+                    class="clear-button"
+                    style="display: none;"
+                >
+                    Clear
+                </button>
+
+            </form>
+
+
+
+            <!-- =========================
+                 TABLE
+            ========================== -->
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                ID
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Order
+                            </th>
+
+                            <th>
+                                Qty
+                            </th>
+
+                            <th>
+                                Total
+                            </th>
+
+                            <th>
+                                Address
+                            </th>
+
+                            <th>
+                                Request
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="ordersTableBody">
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                class="empty"
+                            >
+                                Loading orders...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- ==================================================
+         SUPABASE
+    =================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <script>
+
+
+        // ==================================================
+        // SUPABASE CONFIGURATION
+        // ==================================================
+
+        const SUPABASE_URL =
+            "MASUKKAN_PROJECT_URL_KAMU";
+
+
+        const SUPABASE_KEY =
+            "MASUKKAN_PUBLISHABLE_ANON_KEY_KAMU";
+
+
+        const supabaseClient =
+            supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY
+            );
+
+
+
+        // ==================================================
+        // ELEMENTS
+        // ==================================================
+
+        const ordersTableBody =
+            document.getElementById(
+                "ordersTableBody"
+            );
+
+
+        const totalOrdersElement =
+            document.getElementById(
+                "totalOrders"
+            );
+
+
+        const totalItemsElement =
+            document.getElementById(
+                "totalItems"
+            );
+
+
+        const totalRevenueElement =
+            document.getElementById(
+                "totalRevenue"
+            );
+
+
+        const searchForm =
+            document.getElementById(
+                "searchForm"
+            );
+
+
+        const searchInput =
+            document.getElementById(
+                "searchInput"
+            );
+
+
+        const clearButton =
+            document.getElementById(
+                "clearButton"
+            );
+
+
+
+        // ==================================================
+        // DATA
+        // ==================================================
+
+        let orders = [];
+
+
+
+        // ==================================================
+        // FORMAT NUMBER
+        // ==================================================
+
+        function formatNumber(value) {
+
+            return new Intl.NumberFormat(
+                "id-ID"
+            ).format(value);
+
+        }
+
+
+
+        // ==================================================
+        // FORMAT RUPIAH
+        // ==================================================
+
+        function formatRupiah(value) {
+
+            return new Intl.NumberFormat(
+                "id-ID",
+                {
+                    style: "currency",
+                    currency: "IDR",
+                    maximumFractionDigits: 0
+                }
+            ).format(value);
+
+        }
+
+
+
+        // ==================================================
+        // ESCAPE HTML
+        // ==================================================
+
+        function escapeHTML(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+
+        }
+
+
+
+        // ==================================================
+        // FORMAT DATE
+        // ==================================================
+
+        function formatDate(value) {
+
+            if (!value) {
+
+                return "—";
+
+            }
+
+
+            const date =
+                new Date(value);
+
+
+            if (
+                Number.isNaN(
+                    date.getTime()
+                )
+            ) {
+
+                return "—";
+
+            }
+
+
+            return new Intl.DateTimeFormat(
+                "id-ID",
+                {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            ).format(date);
+
+        }
+
+
+
+        // ==================================================
+        // LOAD ORDERS FROM SUPABASE
+        // ==================================================
+
+        async function loadOrders() {
+
+            ordersTableBody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty"
+                    >
+                        Loading orders...
+                    </td>
+
+                </tr>
+
+            `;
+
+
+            try {
+
+                const {
+                    data,
+                    error
+                } = await supabaseClient
+
+                    .from("cust")
+
+                    .select(
+                        "id, nama, pesanan, alamat, req, jumlah, total, created_at"
+                    )
+
+                    .order(
+                        "id",
+                        {
+                            ascending: false
+                        }
+                    );
+
+
+                if (error) {
+
+                    console.error(
+                        "Supabase error:",
+                        error
+                    );
+
+
+                    ordersTableBody.innerHTML = `
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                class="empty"
+                            >
+                                Failed to load orders.
+                            </td>
+
+                        </tr>
+
+                    `;
+
+
+                    return;
+
+                }
+
+
+                orders =
+                    data || [];
+
+
+                updateStatistics(
+                    orders
+                );
+
+
+                renderOrders(
+                    orders
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Load orders error:",
+                    error
+                );
+
+
+                ordersTableBody.innerHTML = `
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty"
+                        >
+                            An error occurred while loading orders.
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+        }
+
+
+
+        // ==================================================
+        // UPDATE STATISTICS
+        // ==================================================
+
+        function updateStatistics(data) {
+
+            const totalOrders =
+                data.length;
+
+
+            const totalItems =
+                data.reduce(
+                    function(sum, order) {
+
+                        return sum +
+                            Number(
+                                order.jumlah || 0
+                            );
+
+                    },
+                    0
+                );
+
+
+            const totalRevenue =
+                data.reduce(
+                    function(sum, order) {
+
+                        return sum +
+                            Number(
+                                order.total || 0
+                            );
+
+                    },
+                    0
+                );
+
+
+            totalOrdersElement.textContent =
+                formatNumber(
+                    totalOrders
+                );
+
+
+            totalItemsElement.textContent =
+                formatNumber(
+                    totalItems
+                );
+
+
+            totalRevenueElement.textContent =
+                formatRupiah(
+                    totalRevenue
+                );
+
+        }
+
+
+
+        // ==================================================
+        // RENDER ORDERS
+        // ==================================================
+
+        function renderOrders(data) {
+
+            if (
+                !data ||
+                data.length === 0
+            ) {
+
+                ordersTableBody.innerHTML = `
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty"
+                        >
+                            No orders yet.
+                        </td>
+
+                    </tr>
+
+                `;
+
+
+                return;
+
+            }
+
+
+            ordersTableBody.innerHTML =
+                data.map(
+                    function(row) {
+
+                        const request =
+                            row.req
+                                ? escapeHTML(
+                                    row.req
+                                )
+                                : `<span class="muted">—</span>`;
+
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    #${Number(row.id)}
+                                </td>
+
+
+                                <td>
+
+                                    <strong>
+                                        ${escapeHTML(row.nama)}
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+                                    ${escapeHTML(row.pesanan)}
+                                </td>
+
+
+                                <td>
+                                    ${Number(row.jumlah || 0)}
+                                </td>
+
+
+                                <td class="price">
+
+                                    ${formatRupiah(
+                                        Number(
+                                            row.total || 0
+                                        )
+                                    )}
+
+                                </td>
+
+
+                                <td>
+                                    ${escapeHTML(row.alamat)}
+                                </td>
+
+
+                                <td>
+                                    ${request}
+                                </td>
+
+
+                                <td>
+                                    ${formatDate(
+                                        row.created_at
+                                    )}
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }
+                ).join("");
+
+        }
+
+
+
+        // ==================================================
+        // SEARCH ORDERS
+        // ==================================================
+
+        function searchOrders(keyword) {
+
+            const search =
+                keyword
+                    .trim()
+                    .toLowerCase();
+
+
+            if (search === "") {
+
+                renderOrders(
+                    orders
+                );
+
+
+                clearButton.style.display =
+                    "none";
+
+
+                return;
+
+            }
+
+
+            const filtered =
+                orders.filter(
+                    function(order) {
+
+                        const nama =
+                            String(
+                                order.nama || ""
+                            ).toLowerCase();
+
+
+                        const pesanan =
+                            String(
+                                order.pesanan || ""
+                            ).toLowerCase();
+
+
+                        const alamat =
+                            String(
+                                order.alamat || ""
+                            ).toLowerCase();
+
+
+                        return (
+                            nama.includes(search) ||
+                            pesanan.includes(search) ||
+                            alamat.includes(search)
+                        );
+
+                    }
+                );
+
+
+            renderOrders(
+                filtered
+            );
+
+
+            clearButton.style.display =
+                "inline-block";
+
+
+            if (
+                filtered.length === 0
+            ) {
+
+                ordersTableBody.innerHTML = `
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty"
+                        >
+
+                            No orders found for
+                            "<strong>${escapeHTML(keyword)}</strong>".
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+        }
+
+
+
+        // ==================================================
+        // SEARCH FORM
+        // ==================================================
+
+        searchForm.addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+
+                searchOrders(
+                    searchInput.value
+                );
+
+            }
+        );
+
+
+
+        // ==================================================
+        // CLEAR SEARCH
+        // ==================================================
+
+        clearButton.addEventListener(
+            "click",
+            function() {
+
+                searchInput.value =
+                    "";
+
+
+                clearButton.style.display =
+                    "none";
+
+
+                renderOrders(
+                    orders
+                );
+
+            }
+        );
+
+
+
+        // ==================================================
+        // START
+        // ==================================================
+
+        loadOrders();
+
+
+    </script>
+
+
+</body>
+
+</html>
